@@ -8,6 +8,7 @@ import com.example.agenda.entity.Avaliacao;
 import com.example.agenda.entity.Prestador;
 import com.example.agenda.entity.Servico;
 import com.example.agenda.entity.Usuario;
+import com.example.agenda.entity.enums.Sentimento;
 
 public record AvaliacaoResponse(UUID id, 
                                 UUID agendamentoId, 
@@ -19,8 +20,9 @@ public record AvaliacaoResponse(UUID id,
                                 String servicoNome, 
                                 LocalDateTime dataHoraAgendamento,
                                 Integer nota,
-                                String comentario, 
-                                LocalDateTime dataAvaliacao) 
+                                String comentario,
+                                Sentimento sentimento,
+                                LocalDateTime dataAvaliacao)
 {
     public static AvaliacaoResponse fromEntity(Avaliacao avaliacao) {
         Agendamento agendamento = avaliacao.getAgendamento();
@@ -38,7 +40,8 @@ public record AvaliacaoResponse(UUID id,
                                     servico.getNome(), 
                                     agendamento.getDataHora(), 
                                     avaliacao.getNota(), 
-                                    avaliacao.getComentario(), 
+                                    avaliacao.getComentario(),
+                                    avaliacao.getSentimento(),
                                     avaliacao.getDataAvaliacao()
                                 );
     }

@@ -35,11 +35,14 @@ public class AvaliacaoService {
     private final AvaliacaoRepository avaliacaoRepository;
     private final AgendamentoRepository agendamentoRepository;
     private final PrestadorRepository prestadorRepository;
+    private final AnaliseAvaliacaoService analiseAvaliacaoService;
 
-    public AvaliacaoService(AvaliacaoRepository avaliacaoRepository, AgendamentoRepository agendamentoRepository, PrestadorRepository prestadorRepository) {
+    public AvaliacaoService(AvaliacaoRepository avaliacaoRepository, AgendamentoRepository agendamentoRepository,
+            PrestadorRepository prestadorRepository, AnaliseAvaliacaoService analiseAvaliacaoService) {
         this.avaliacaoRepository = avaliacaoRepository;
         this.agendamentoRepository = agendamentoRepository;
         this.prestadorRepository = prestadorRepository;
+        this.analiseAvaliacaoService = analiseAvaliacaoService;
     }
 
     @Transactional
@@ -63,6 +66,7 @@ public class AvaliacaoService {
         avaliacao.setAgendamento(agendamento);
         avaliacao.setNota(request.nota());
         avaliacao.setComentario(normalizarComentario(request.comentario()));
+        avaliacao.setSentimento(analiseAvaliacaoService.moderar(avaliacao.getComentario()));
         Avaliacao salva = avaliacaoRepository.saveAndFlush(avaliacao);
 
         log.info("Avalição {} criada para o agendamento {} com nota {}", salva.getId(), agendamento.getId(), salva.getNota());
@@ -112,8 +116,12 @@ public class AvaliacaoService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente o autor pode editar esta avaliação");
         }
 
+        String comentario = normalizarComentario(request.comentario());
+        if (!Objects.equals(comentario, avaliacao.getComentario())) {
+            avaliacao.setSentimento(analiseAvaliacaoService.moderar(comentario));
+        }
         avaliacao.setNota(request.nota());
-        avaliacao.setComentario(normalizarComentario(request.comentario()));
+        avaliacao.setComentario(comentario);
         Avaliacao salva = avaliacaoRepository.saveAndFlush(avaliacao);
         log.info("Avaliação {} atualiazada para nota {}", salva.getId(), salva.getNota());
         return AvaliacaoResponse.fromEntity(salva);

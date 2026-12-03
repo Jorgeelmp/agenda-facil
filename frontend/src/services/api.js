@@ -140,6 +140,13 @@ export const avaliacaoApi = {
   media: (prestadorId, options) => request(`/prestadores/${prestadorId}/avaliacoes/media`, options),
 }
 
+export const iaApi = {
+  sugerirServico: (body) => request('/ia/servicos/sugestao', { method: 'POST', body }),
+  resumoAvaliacoes: (prestadorId, options) => request(`/ia/prestadores/${prestadorId}/resumo-avaliacoes`, options),
+  recomendacoes: (options) => request('/ia/recomendacoes', options),
+  similares: (prestadorId, options) => request(`/ia/prestadores/${prestadorId}/similares`, options),
+}
+
 export function decodeToken(token) {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')

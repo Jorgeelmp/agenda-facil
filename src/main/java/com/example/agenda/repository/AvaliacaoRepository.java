@@ -42,4 +42,16 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, UUID> {
 
     long countByAgendamentoServicoPrestadorId(UUID prestadorId);
 
+    @Query("""
+            select av.agendamento.servico.prestador.id as prestadorId, avg(av.nota) as media, count(av) as total
+            from Avaliacao av
+            group by av.agendamento.servico.prestador.id
+        """)
+    List<NotaPrestador> mediasPorPrestador();
+
+    interface NotaPrestador {
+        UUID getPrestadorId();
+        Double getMedia();
+        Long getTotal();
+    }
 }
