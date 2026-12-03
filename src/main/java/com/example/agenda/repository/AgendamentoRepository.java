@@ -60,4 +60,19 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, UUID> 
     List<Agendamento> findAllByOrderByDataHoraDesc();
 
     boolean existsByClienteId(UUID clienteId);
+
+    @EntityGraph(attributePaths = {"servico", "servico.prestador", "servico.categorias"})
+    List<Agendamento> findHistoricoByClienteIdOrderByDataHoraAsc(UUID clienteId);
+
+    @Query("""
+            select ag.servico.id as servicoId, count(ag) as total from Agendamento ag
+            where ag.status <> com.example.agenda.entity.enums.StatusAgendamento.CANCELADO
+            group by ag.servico.id
+            """)
+    List<TotalPorServico> contarPorServico();
+
+    interface TotalPorServico {
+        UUID getServicoId();
+        Long getTotal();
+    }
 }

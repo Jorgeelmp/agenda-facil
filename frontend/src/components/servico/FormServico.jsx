@@ -3,6 +3,7 @@ import { Alert } from '../Alert'
 import { Field } from '../Field'
 import { servicoApi } from '../../services/api'
 import { validarPreco } from './formatos'
+import SugestaoIA from './SugestaoIA'
 
 export default function FormServico({ prestadorId, servico, categorias, onSaved, onCancel, onBusy, disabled = false }) {
   const [form, setForm] = useState(() => ({
@@ -14,6 +15,10 @@ export default function FormServico({ prestadorId, servico, categorias, onSaved,
   const [error, setError] = useState(null)
   const descriptionId = useId()
   const change = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const aplicarSugestao = (campos) => setForm((current) => ({
+    ...current, ...campos,
+    categoriaIds: campos.categoriaIds ? [...new Set([...current.categoriaIds, ...campos.categoriaIds])] : current.categoriaIds,
+  }))
 
   async function save(event) {
     event.preventDefault()
@@ -43,6 +48,7 @@ export default function FormServico({ prestadorId, servico, categorias, onSaved,
       <fieldset className="form-fields" disabled={busy || disabled}>
         <Field label="Nome do serviço" required maxLength={150} value={form.nome} onChange={(e) => change('nome', e.target.value)} placeholder="Ex.: Corte masculino" />
         <div className="field"><label className="field__label" htmlFor={descriptionId}>Descrição<span className="field__hint">Opcional</span></label><textarea id={descriptionId} maxLength={500} rows={3} value={form.descricao} onChange={(e) => change('descricao', e.target.value)} /></div>
+        <SugestaoIA nome={form.nome} descricao={form.descricao} onAplicar={aplicarSugestao} />
         <div className="form-grid">
           <Field label="Duração (minutos)" type="number" min="1" max="1440" step="1" required value={form.duracaoMinutos} onChange={(e) => change('duracaoMinutos', e.target.value)}
             help="Define o tamanho de cada horário oferecido." />

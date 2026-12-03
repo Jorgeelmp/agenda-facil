@@ -47,7 +47,9 @@ class AvaliacaoServiceTest {
     private AgendamentoRepository agendamentoRepository;
     @Mock
     private PrestadorRepository prestadorRepository;
- 
+    @Mock
+    private AnaliseAvaliacaoService analiseAvaliacaoService;
+
     private AvaliacaoService avaliacaoService;
  
     private Usuario cliente;
@@ -59,7 +61,7 @@ class AvaliacaoServiceTest {
  
     @BeforeEach
     void preparar() {
-        avaliacaoService = new AvaliacaoService(avaliacaoRepository, agendamentoRepository, prestadorRepository);
+        avaliacaoService = new AvaliacaoService(avaliacaoRepository, agendamentoRepository, prestadorRepository, analiseAvaliacaoService);
  
         cliente = usuario(TipoUsuario.CLIENTE);
         outroCliente = usuario(TipoUsuario.CLIENTE);

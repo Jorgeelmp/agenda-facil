@@ -1,5 +1,6 @@
 package com.example.agenda.entity;
 
+import com.example.agenda.entity.enums.Sentimento;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,6 +30,10 @@ public class Avaliacao {
 
     @Column(length = 1000)
     private String comentario;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Sentimento sentimento;
 
     @CreationTimestamp
     @Column(name = "data_avaliacao", nullable = false, updatable = false)

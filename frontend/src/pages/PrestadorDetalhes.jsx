@@ -4,6 +4,7 @@ import HorariosPrestador from '../components/prestador/HorariosPrestador'
 import DisponibilidadePrestador from '../components/prestador/DisponibilidadePrestador'
 import AvaliacoesPrestador from '../components/avaliacao/AvaliacoesPrestador'
 import { NotaInline } from '../components/avaliacao/NotaInline'
+import { ServicosSimilares } from '../components/recomendacao/Recomendacoes'
 import { Avatar, ErrorState, Icon, Loading } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { prestadorApi } from '../services/api'
@@ -59,6 +60,7 @@ export default function PrestadorDetalhes() {
         </aside>
       </div>
       <AvaliacoesPrestador prestadorId={perfil.id} />
+      {!dono && <ServicosSimilares prestadorId={perfil.id} isCliente={payload?.tipo === 'CLIENTE'} />}
     </>
   )
 }

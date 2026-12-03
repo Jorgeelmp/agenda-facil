@@ -66,6 +66,28 @@ exibidos em `HH:mm`. O formulário grava horários com precisão de minutos.
 Com o backend rodando, acesse `http://localhost:8080/swagger-ui.html`. Para testar
 rotas protegidas, faça `POST /auth/login`, copie o `token` e clique em **Authorize**.
 
+## Módulos de Inteligência Artificial
+
+Três módulos da proposta de IA estão implementados, com rotas em `/ia` (veja no Swagger):
+
+| Módulo | Onde aparece | Rotas |
+| --- | --- | --- |
+| Recomendação de serviços | Início do cliente ("Recomendados para você" e "Hora de agendar de novo?") e página do negócio ("Parecidos em outros negócios") | `GET /ia/recomendacoes`, `GET /ia/prestadores/{id}/similares` |
+| Análise das avaliações | Ao avaliar (comentário ofensivo é recusado e o sentimento é salvo) e no resumo das opiniões na página do negócio | `POST`/`PUT /avaliacoes`, `GET /ia/prestadores/{id}/resumo-avaliacoes` |
+| Sugestão no cadastro de serviços | Botão **Sugerir com IA** no formulário de serviço: categorias, descrição, duração e preço de serviços parecidos | `POST /ia/servicos/sugestao` |
+
+A recomendação é calculada pelo próprio sistema (histórico, notas e procura) e funciona
+sem configuração. Os outros dois módulos usam um modelo de linguagem via LangChain4j, com
+os prompts em `src/main/resources/prompts`. Para ativá-los, defina a chave antes de subir o backend:
+
+```bash
+OPENAI_API_KEY=sk-... ./mvnw spring-boot:run          # OpenAI (padrão: gpt-4o-mini)
+OPENAI_API_KEY=ollama IA_BASE_URL=http://localhost:11434/v1 IA_MODELO=llama3 ./mvnw spring-boot:run   # Ollama local
+```
+
+Sem chave, o restante do sistema funciona normalmente: avaliações são publicadas sem
+moderação e o cadastro de serviço mostra só a referência de duração e preço.
+
 ## Dados de demonstração
 
 Na primeira inicialização, `DataSeeder` popula o banco com categorias, prestadores,

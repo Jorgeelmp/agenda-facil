@@ -4,6 +4,7 @@ import { useApiResource } from '../../hooks/useApiResource'
 import { avaliacaoApi } from '../../services/api'
 import { Estrelas } from './Estrelas'
 import { formatarData, formatarNota, totalAvaliacoes } from './formatos'
+import { ResumoIA, SentimentoBadge } from './ResumoIA'
 
 const POR_PAGINA = 5
 
@@ -55,6 +56,7 @@ export default function AvaliacoesPrestador({ prestadorId }) {
               </div>
             </div>
           )}
+          <ResumoIA prestadorId={prestadorId} />
           <ul className="reviews" aria-label="Avaliações do negócio">
             {avaliacoes.slice(0, limite).map((avaliacao) => (
               <li key={avaliacao.id} className="review">
@@ -66,6 +68,7 @@ export default function AvaliacoesPrestador({ prestadorId }) {
                   <Estrelas nota={avaliacao.nota} />
                 </div>
                 {avaliacao.comentario && <p className="review__comment">{avaliacao.comentario}</p>}
+                {avaliacao.sentimento && <div><SentimentoBadge sentimento={avaliacao.sentimento} /></div>}
               </li>
             ))}
           </ul>

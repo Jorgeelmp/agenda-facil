@@ -4,7 +4,8 @@ import { formatarData } from '../components/avaliacao/formatos'
 import { EmptyState, ErrorState, Icon, Loading } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useApiResource } from '../hooks/useApiResource'
-import { agendamentoApi, avaliacaoApi, categoriaApi } from '../services/api'
+import { agendamentoApi, avaliacaoApi, categoriaApi, iaApi } from '../services/api'
+import { LembretesReagendamento, ServicosRecomendados } from '../components/recomendacao/Recomendacoes'
 import { agoraEmSaoPaulo, dataDe, horaDe, partesDia, rotuloDia } from '../utils/datas'
 import { estaAtivo } from '../utils/status'
 import { StatusBadge } from '../components/StatusBadge'
@@ -20,6 +21,8 @@ export default function InicioCliente() {
   const resumo = useApiResource(carregar, 'inicio-cliente')
   const carregarCategorias = useCallback((options) => categoriaApi.listar(options), [])
   const categorias = useApiResource(carregarCategorias, 'categorias')
+  const carregarRecomendacoes = useCallback((options) => iaApi.recomendacoes(options), [])
+  const recomendacoes = useApiResource(carregarRecomendacoes, 'recomendacoes')
 
   const agora = agoraEmSaoPaulo()
   const agendamentos = resumo.data?.agendamentos ?? []
@@ -36,6 +39,8 @@ export default function InicioCliente() {
         </div>
         <Link className="btn btn--secondary btn--lg" to="/dashboard/servicos"><Icon name="calendar-plus" />Agendar serviço</Link>
       </section>
+
+      <LembretesReagendamento lembretes={recomendacoes.data?.lembretes} />
 
       {categorias.data?.length > 0 && (
         <section className="stack" aria-label="Categorias">
@@ -102,6 +107,8 @@ export default function InicioCliente() {
           </section>
         </div>
       )}
+
+      <ServicosRecomendados servicos={recomendacoes.data?.servicos} />
     </>
   )
 }
